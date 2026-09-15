@@ -28,16 +28,15 @@ console.log("Connected\n");
 // Operators: $gt
 
 // YOUR ANSWER:
-const pfn = async () => {
+const fn1 = async () => {
   const data = await Product.find({
     startingPrice: { $gt: 5000 },
   })
     .select("name startingPrice")
     .sort("-startingPrice")
     .lean();
-  console.log("products", data);
+  console.log("data-->", data);
 };
-await pfn();
 
 // ─── Q2 ──────────────────────────────────────────────────────────────────────
 // Find all sellers with avgRating less than 3.5.
@@ -46,11 +45,14 @@ await pfn();
 // Operators: $lt
 
 // YOUR ANSWER:
-const seller = await Seller.find({
-  avgRating: { $lt: 3.5 },
-})
-  .select("businessName avgRating status")
-  .lean();
+const fn2 = async () => {
+  const data = await Seller.find({
+    avgRating: { $lt: 3.5 },
+  })
+    .select("businessName avgRating status")
+    .lean();
+  console.log("data--->", data);
+};
 
 // ─── Q3 ──────────────────────────────────────────────────────────────────────
 // Find all orders where totalAmount is between ₹500 and ₹5,000 (both inclusive).
@@ -59,11 +61,14 @@ const seller = await Seller.find({
 // Operators: $gte, $lte
 
 // YOUR ANSWER:
-const order = await Order.find({
-  totalAmount: { $gte: 500, $lte: 5000 },
-})
-  .select("customerName totalAmount status")
-  .lean();
+const fn3 = async () => {
+  const data = await Order.find({
+    totalAmount: { $gt: 500, $lt: 5000 },
+  })
+    .select("customeName totalAmount status")
+    .lean();
+  console.log("data--->", data);
+};
 
 // ─── Q4 ──────────────────────────────────────────────────────────────────────
 // Find all products whose status is NOT "banned".
@@ -72,11 +77,14 @@ const order = await Order.find({
 // Operators: $ne
 
 // YOUR ANSWER:
-const bp = await Product.find({
-  status: { $ne: "banned" },
-})
-  .select("name status")
-  .lean();
+const fn4 = async () => {
+  const data = await Product.find({
+    status: { $ne: "banned" },
+  })
+    .select("name status")
+    .lean();
+  console.log("data--->", data);
+};
 
 // ─── Q5 ──────────────────────────────────────────────────────────────────────
 // Find all customers with loyaltyPoints between 1,000 and 3,000 (inclusive).
@@ -85,18 +93,14 @@ const bp = await Product.find({
 // Operators: $gte, $lte
 
 // YOUR ANSWER:
-const cust = await Customer.find({
-  $and: [
-    {
-      loyaltyPoints: { $gte: 1000 },
-    },
-    {
-      loyaltyPoints: { $lte: 3000 },
-    },
-  ],
-})
-  .select("name tier loyaltyPoints")
-  .lean();
+const fn5 = async () => {
+  const data = await Customer.find({
+    loyaltyPoints: { $gte: 1000, $lte: 3000 },
+  })
+    .select("name tier loyaltyPoints")
+    .lean();
+  console.log("data--->", data);
+};
 
 // ─── Q6 ──────────────────────────────────────────────────────────────────────
 // Find all reviews with rating 1 or 2 (negative reviews).
@@ -106,13 +110,15 @@ const cust = await Customer.find({
 // Operators: $in
 
 // YOUR ANSWER:
-
-const review = await Review.find({
-  rating: { $in: [1, 2] },
-})
-  .select("customerId rating title isVerified")
-  .sort("rating")
-  .lean();
+const fn6 = async () => {
+  const data = await Review.find({
+    rating: { $in: [1, 2] },
+  })
+    .select("customerId rating title isVerified")
+    .sort("rating")
+    .lean();
+  console.log("data-->", data);
+};
 
 // ─── Q7 ──────────────────────────────────────────────────────────────────────
 // Find all products whose name contains the word "Pro" (case-insensitive).
@@ -121,11 +127,14 @@ const review = await Review.find({
 // Operators: $regex
 
 // YOUR ANSWER:
-const rp = await Product.find({
-  name: { $regex: "pro", $options: "i" },
-})
-  .select("name startingPrice ")
-  .lean();
+const fn7 = async () => {
+  const data = await Product.find({
+    name: { $regex: /Pro/ },
+  })
+    .select("name startingPrice")
+    .lean();
+  console.log("data--->", data);
+};
 
 // ─── Q8 ──────────────────────────────────────────────────────────────────────
 // Find all inventory items where quantityAvailable is exactly 0 (out of stock).
@@ -134,11 +143,12 @@ const rp = await Product.find({
 // Operators: $eq (or just direct match — think about which is cleaner)
 
 // YOUR ANSWER:
-const ip = await InventoryItem.find({
-  quantityAvailable: 0,
-})
-  .select("productVariantId warehouseId quantityAvailable quantityReserved")
-  .lean();
+const fn8 = async () => {
+  const data = await InventoryItem.find({
+    quantityAvailable: 0,
+  }).select("productVariantId warehouseId quantityAvailable quantityReserved");
+  console.log("data--->", data);
+};
 
 // ─── Q9 ──────────────────────────────────────────────────────────────────────
 // Find all staff whose role is NOT "delivery_agent" and NOT "warehouse_staff".
@@ -147,11 +157,14 @@ const ip = await InventoryItem.find({
 // Operators: $nin
 
 // YOUR ANSWER:
-const sd = await Staff.find({
-  role: { $nin: ["warehouse_staff", "delivery_agent"] },
-})
-  .select("name role department")
-  .lean();
+const fn9 = async () => {
+  const data = await Staff.find({
+    role: { $nin: ["delivery_agen", "warehouse_staff"] },
+  })
+    .select("name role department")
+    .lean();
+  console.log("data---->", data);
+};
 
 // ─── Q10 ─────────────────────────────────────────────────────────────────────
 // Find all orders where totalAmount is NOT between ₹0 and ₹999.
@@ -161,11 +174,15 @@ const sd = await Staff.find({
 // Operators: $gte (think — is there a simpler way than $not here?)
 
 // YOUR ANSWER:
-const o = await Order.find({
-  totalAmount: { $gte: 1000 },
-})
-  .select("customerName totalAmount status")
-  .lean();
+const fn10 = async () => {
+  const data = await Order.find({
+    totalAmount: { $gte: 1000 },
+  })
+    .select("customerName totalAmount status")
+    .lean();
+  console.log("data--->", data);
+};
+await fn10();
 
 await mongoose.disconnect();
 console.log("\nDone.");

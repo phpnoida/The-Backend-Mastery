@@ -28,21 +28,14 @@ console.log("Connected\n");
 // Collections: brands
 
 // YOUR ANSWER:
-const brands = async () => {
-  try {
-    const brands = await Brand.find({
-      isActive: true,
-    })
-      .sort({
-        name: 1,
-      })
-      .lean();
-    console.log("brands--->", brands);
-  } catch (err) {
-    console.log("err", err);
-  }
+const f1 = async () => {
+  const data = await Brand.find({
+    isActive: true,
+  })
+    .sort("name:1")
+    .lean();
+  console.log("data--->", data);
 };
-// await brands();
 
 // ─── Q2 ──────────────────────────────────────────────────────────────────────
 // Find all customers, return ONLY their name, email, and tier.
@@ -50,11 +43,11 @@ const brands = async () => {
 // Collections: customers
 
 // YOUR ANSWER:
-const customers = async () => {
-  const cust = await Customer.find({}).select("name email tier -_id").lean();
-  console.log("customers-->", cust);
+
+const f2 = async () => {
+  const data = await Customer.find({}).select("name email tier -_id").lean();
+  console.log("customer", data);
 };
-// await customers();
 
 // ─── Q3 ──────────────────────────────────────────────────────────────────────
 // Find the single seller whose email is exactly "amit@example.com".
@@ -62,25 +55,22 @@ const customers = async () => {
 // Collections: sellers
 
 // YOUR ANSWER:
-const sellerFn = async (emailId: string) => {
-  const seller = await Seller.findOne({ email: emailId }).lean();
-  console.log("seller-->", seller);
+const f3 = async () => {
+  const data = await Seller.findOne({
+    email: "meta68@yahoo.com",
+  }).lean();
+  console.log("data--->", data);
 };
-// await sellerFn("meta68@yahoo.com");
 
 // ─── Q4 ──────────────────────────────────────────────────────────────────────
 // Find all warehouses. Return only warehouseCode and name. No _id.
 // Collections: warehouses
 
-const warehouse = async () => {
-  const warehouses = await Warehouse.find()
-    .select("warehouseCode name -_id")
-    .lean();
-  console.log("warhouses->", warehouses);
-};
-// await warehouse();
-
 // YOUR ANSWER:
+const fn4 = async () => {
+  const data = await Warehouse.find({}).select("name -_id").lean();
+  console.log("data-->", data);
+};
 
 // ─── Q5 ──────────────────────────────────────────────────────────────────────
 // Find the 5 cheapest active products by startingPrice (ascending).
@@ -88,34 +78,25 @@ const warehouse = async () => {
 // Collections: products
 
 // YOUR ANSWER:
-const product = async () => {
-  const data = await Product.find({
-    status: "active",
-  })
-    .sort("startingPrice")
-    .limit(5)
-    .select("name startingPrice -_id")
-    .lean();
-  console.log("products", data);
+const fn5 = async () => {
+  const data = await Product.find().sort("startingPrice").limit(5).lean();
+  console.log("data--->", data);
 };
-// await product();
 
 // ─── Q6 ──────────────────────────────────────────────────────────────────────
 // Find all staff who are in the "tech" department AND are currently active.
 // Return: name, email, department.
 // Collections: staffs
-const fn = async () => {
+
+// YOUR ANSWER:
+const fn6 = async () => {
   const data = await Staff.find({
     department: "tech",
     isActive: true,
-  })
-    .select("name email department")
-    .lean();
-  console.log("staff data-->", data);
+  }).lean();
+  console.log("data--->", data);
 };
-// await fn();
-
-// YOUR ANSWER:
+// await fn6();
 
 // ─── Q7 ──────────────────────────────────────────────────────────────────────
 // Find all orders with status "delivered", sorted by createdAt descending (newest first).
@@ -123,16 +104,15 @@ const fn = async () => {
 // Collections: orders
 
 // YOUR ANSWER:
-const orders = async () => {
-  const orders = await Order.find({
+const fn7 = async () => {
+  const data = await Order.find({
     status: "delivered",
   })
     .sort("-createdAt")
     .select("customerId customerName totalAmount status createdAt")
     .lean();
-  console.log("orders--->", orders);
+  console.log("data--->", data);
 };
-//          await orders();
 
 // ─── Q8 ──────────────────────────────────────────────────────────────────────
 // Find the top 10 customers sorted by loyaltyPoints descending.
@@ -140,16 +120,14 @@ const orders = async () => {
 // Collections: customers
 
 // YOUR ANSWER:
-const cust = async () => {
+const fn8 = async () => {
   const data = await Customer.find()
     .sort("-loyaltyPoints")
     .limit(10)
     .select("name email tier loyaltyPoints")
     .lean();
-
-  console.log("customers-->", data);
+  console.log("data---->", data);
 };
-// await cust();
 
 // ─── Q9 ──────────────────────────────────────────────────────────────────────
 // Find all sellers with status "suspended".
@@ -157,15 +135,14 @@ const cust = async () => {
 // Collections: sellers
 
 // YOUR ANSWER:
-const sellers = async () => {
+const fn9 = async () => {
   const data = await Seller.find({
     status: "suspended",
   })
     .select("businessName ownerName email status")
     .lean();
-  console.log("sellers", data);
+  console.log("data--->", data);
 };
-// await sellers();
 
 // ─── Q10 ─────────────────────────────────────────────────────────────────────
 // Find all products with status "active", sorted by avgRating descending.
@@ -174,18 +151,18 @@ const sellers = async () => {
 // Collections: products
 
 // YOUR ANSWER:
-const prFn = async () => {
+const fn10 = async () => {
   const data = await Product.find({
     status: "active",
   })
     .sort("-avgRating")
+    .select("name avgRating reviewCount startingPrice")
     .skip(10)
     .limit(10)
-    .select("name avgRating reviewCount startingPrice")
     .lean();
-  console.log("products-->", data);
+  console.log("data--->", data);
 };
-await prFn();
+await fn10();
 
 await mongoose.disconnect();
 console.log("\nDone.");

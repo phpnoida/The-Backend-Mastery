@@ -42,17 +42,16 @@ console.log("Connected\n");
 // Number of orders per status.  ("per status" → which _id?)
 // Stages: $group
 // YOUR ANSWER:
-
 const fn1 = async () => {
   const data = await Order.aggregate([
     {
       $group: {
         _id: "$status",
-        noOfOrders: { $sum: 1 },
+        total: { $sum: 1 },
       },
     },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
 // await fn1();
 
@@ -60,18 +59,18 @@ const fn1 = async () => {
 // Total revenue (sum of totalAmount) per status.
 // Stages: $group
 // YOUR ANSWER:
-const f2 = async () => {
+const fn2 = async () => {
   const data = await Order.aggregate([
     {
       $group: {
         _id: "$status",
-        totalRevenue: { $sum: "$totalAmount" },
+        revenue: { $sum: "$totalAmount" },
       },
     },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
-// await f2();
+// await fn2();
 
 // ─── Q3 ──────────────────────────────────────────────────────────────────────
 // Across ALL orders: average, min, and max totalAmount.  ("across all" → which _id?)
@@ -85,11 +84,11 @@ const fn3 = async () => {
         _id: null,
         min: { $min: "$totalAmount" },
         max: { $max: "$totalAmount" },
-        average: { $avg: "$totalAmount" },
+        avg: { $avg: "$totalAmount" },
       },
     },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
 // await fn3();
 
@@ -97,17 +96,16 @@ const fn3 = async () => {
 // Number of customers per tier.
 // Stages: $group
 // YOUR ANSWER:
-
 const fn4 = async () => {
   const data = await Customer.aggregate([
     {
       $group: {
         _id: "$tier",
-        totalCustomer: { $sum: 1 },
+        count: { $sum: 1 },
       },
     },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
 // await fn4();
 
@@ -117,20 +115,19 @@ const fn4 = async () => {
 // Hint: $first to carry customerName, $push to build the amounts array.
 // Stages: $group
 // YOUR ANSWER:
-
 const fn5 = async () => {
   const data = await Order.aggregate([
     {
       $group: {
         _id: "$customerId",
-        customerName: { $first: "$customerName" },
-        orderCount: { $sum: 1 },
+        count: { $sum: 1 },
         totalSpent: { $sum: "$totalAmount" },
-        amounts: { $push: "$totalAmount" },
+        customerName: { $first: "$customerName" },
+        pattern: { $push: "$totalAmount" },
       },
     },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
 // await fn5();
 
@@ -138,19 +135,18 @@ const fn5 = async () => {
 // Per status: the DISTINCT customer names that have an order in it. ($addToSet)
 // Stages: $group
 // YOUR ANSWER:
-
 const fn6 = async () => {
   const data = await Order.aggregate([
     {
       $group: {
-        _id: "$status",
-        customerName: { $addToSet: "$customerName" },
+        _id: null,
+        name: { $addToSet: "$customerName" },
       },
     },
   ]);
-  console.log("data", data);
+  console.log("data-->", data);
 };
-await fn6();
+// await fn6();
 
 // ─── Q7 ──────────────────────────────────────────────────────────────────────
 // Grand totals across all orders: totalMrp, totalDiscount, totalAmount, orderCount.
@@ -165,20 +161,18 @@ const fn7 = async () => {
         totalMrp: { $sum: "$totalMrp" },
         totalDiscount: { $sum: "$totalDiscount" },
         totalAmount: { $sum: "$totalAmount" },
-        orderCount: { $sum: 1 },
       },
     },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
-// await fn7()
+// await fn7();
 
 // ─── Q8 ──────────────────────────────────────────────────────────────────────
 // Revenue + order count per year-and-month of createdAt.  (compound object _id)
 // Hint: _id: { year: { $year: "$createdAt" }, month: { $month: "$createdAt" } }.
 // Stages: $group
 // YOUR ANSWER:
-
 const fn8 = async () => {
   const data = await Order.aggregate([
     {
@@ -187,12 +181,12 @@ const fn8 = async () => {
           year: { $year: "$createdAt" },
           month: { $month: "$createdAt" },
         },
-        orderCount: { $sum: 1 },
-        totalRevenue: { $sum: "$totalAmount" },
+        count: { $sum: 1 },
+        revenue: { $sum: "$totalAmount" },
       },
     },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
 // await fn8();
 
@@ -200,19 +194,19 @@ const fn8 = async () => {
 // Per variant (reviews): average rating and review count.
 // Stages: $group
 // YOUR ANSWER:
-const f9 = async () => {
+const fn9 = async () => {
   const data = await Review.aggregate([
     {
       $group: {
         _id: "$variantId",
-        reviewCount: { $sum: 1 },
+        count: { $sum: 1 },
         avgRating: { $avg: "$rating" },
       },
     },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
-// await f9();
+// await fn9();
 
 // ─── Q10 ─────────────────────────────────────────────────────────────────────
 // First & last order DATE per customer (their buyer lifespan).
@@ -234,11 +228,10 @@ const fn10 = async () => {
         _id: "$customerId",
         firstOrder: { $first: "$createdAt" },
         lastOrder: { $last: "$createdAt" },
-        orderCount: { $sum: 1 },
       },
     },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
 await fn10();
 

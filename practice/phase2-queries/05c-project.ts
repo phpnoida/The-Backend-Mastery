@@ -47,7 +47,7 @@ const fn1 = async () => {
       $limit: 10,
     },
   ]);
-  console.log("data", data);
+  console.log("data---->", data);
 };
 // await fn1();
 
@@ -55,19 +55,15 @@ const fn1 = async () => {
 // Same as Q1 but rename totalAmount → amount in the output. Limit 10.
 // Stages: $project, $limit
 // YOUR ANSWER:
-
 const fn2 = async () => {
   const data = await Order.aggregate([
     {
       $project: {
-        _id: 0,
-        status: 1,
         amount: "$totalAmount",
       },
     },
-    { $limit: 10 },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
 // await fn2();
 
@@ -77,21 +73,20 @@ const fn2 = async () => {
 // Stages: $project, $limit
 // Hint: { orderId: "$_id", savings: { $subtract: [...] }, _id: 0 }.
 // YOUR ANSWER:
-
 const fn3 = async () => {
   const data = await Order.aggregate([
     {
       $project: {
-        _id: 0,
         orderId: "$_id",
         savings: { $subtract: ["$totalMrp", "$totalAmount"] },
+        _id: 0,
       },
     },
     {
-      $limit: 10,
+      $limit: 5,
     },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
 // await fn3();
 
@@ -105,14 +100,16 @@ const fn4 = async () => {
   const data = await Order.aggregate([
     {
       $project: {
-        _id: 0,
         orderId: "$_id",
         city: "$shippingAddress.city",
+        _id: 0,
       },
     },
-    { $limit: 10 },
+    {
+      $limit: 10,
+    },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
 // await fn4();
 
@@ -126,15 +123,15 @@ const fn5 = async () => {
   const data = await Order.aggregate([
     {
       $project: {
-        _id: 0,
         orderId: "$_id",
-        totalAmount: 1,
+        _id: 0,
+        totalAmount: "$totalAmount",
         isBigOrder: { $gt: ["$totalAmount", 5000] },
       },
     },
-    { $limit: 10 },
+    { $limit: 5 },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
 // await fn5();
 
@@ -144,7 +141,6 @@ const fn5 = async () => {
 // Stages: $project, $limit
 // Hint: this is the drop-list mode — { password: 0, __v: 0 }. Don't mix in any 1s.
 // YOUR ANSWER:
-
 const fn6 = async () => {
   const data = await Customer.aggregate([
     {
@@ -153,9 +149,11 @@ const fn6 = async () => {
         __v: 0,
       },
     },
-    { $limit: 5 },
+    {
+      $limit: 5,
+    },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
 // await fn6();
 
@@ -166,21 +164,22 @@ const fn6 = async () => {
 // Hint: { id: "$_id", title: "$name", price: "$startingPrice",
 //         rating: { $round: ["$avgRating", 1] }, _id: 0 }.
 // YOUR ANSWER:
-
 const fn7 = async () => {
   const data = await Product.aggregate([
     {
       $project: {
-        _id: 0,
         id: "$_id",
         title: "$name",
         price: "$startingPrice",
         rating: { $round: ["$avgRating", 1] },
+        _id: 0,
       },
     },
-    { $limit: 10 },
+    {
+      $limit: 5,
+    },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
 // await fn7();
 
@@ -189,20 +188,18 @@ const fn7 = async () => {
 // observe the error. Then fix it the correct way (keep status, drop _id only).
 // Stages: $project
 // YOUR ANSWER:
-
 const fn8 = async () => {
-  const data = await Seller.aggregate([
+  const data = await Customer.aggregate([
     {
       $project: {
         status: 1,
-        _id: 0,
-        // password: 0,
+        password: 0,
       },
     },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
-// await fn8();
+await fn8();
 
 await mongoose.disconnect();
 console.log("\nDone.");

@@ -38,25 +38,18 @@ console.log("Connected\n");
 // quantity, totalPrice }. Limit 10.
 // Stages: $unwind, $project, $limit
 // YOUR ANSWER:
-
 const fn1 = async () => {
   const data = await Order.aggregate([
     {
       $unwind: "$items",
     },
-    { $limit: 10 },
     {
-      $project: {
-        orderId: "$_id",
-        productName: "$items.productName",
-        quantity: "$items.quantity",
-        totalPrice: "$items.totalPrice",
-      },
+      $limit: 3,
     },
   ]);
-  console.log("data1--->", data);
+  console.log("data--->", JSON.stringify(data, null, 2));
 };
-await fn1();
+// await fn1();
 
 // ─── Q2 ──────────────────────────────────────────────────────────────────────
 // BEST-SELLING VARIANTS — top 10 variants by total quantity sold across all orders.
@@ -73,19 +66,19 @@ const fn2 = async () => {
     {
       $group: {
         _id: "$items.variantId",
-        totalQuantitySold: { $sum: "$items.quantity" },
+        totalSold: { $sum: "$items.quantity" },
       },
     },
     {
       $sort: {
-        totalQuantitySold: -1,
+        totalSold: -1,
       },
     },
     {
       $limit: 10,
     },
   ]);
-  console.log("data2-->", data);
+  console.log("data--->", data);
 };
 // await fn2();
 
@@ -93,7 +86,6 @@ const fn2 = async () => {
 // Revenue per product name: [{ _id: productName, revenue, unitsSold }] top 10 by revenue.
 // Stages: $unwind, $group, $sort, $limit
 // YOUR ANSWER:
-
 const fn3 = async () => {
   const data = await Order.aggregate([
     {
@@ -102,20 +94,20 @@ const fn3 = async () => {
     {
       $group: {
         _id: "$items.productName",
-        unitSold: { $sum: "$items.quantity" },
         revenue: { $sum: "$items.totalPrice" },
+        unitsSold: { $sum: "$items.quantity" },
       },
     },
     {
       $sort: {
-        revenue: -1,
+        totalRevenue: -1,
       },
     },
     {
       $limit: 10,
     },
   ]);
-  console.log("data3-->", data);
+  console.log("data---->", data);
 };
 // await fn3();
 
@@ -123,7 +115,6 @@ const fn3 = async () => {
 // Tag popularity across products: [{ _id: tag, count }] top 15.
 // Stages: $unwind ($tags), $group, $sort, $limit
 // YOUR ANSWER:
-
 const fn4 = async () => {
   const data = await Product.aggregate([
     {
@@ -144,7 +135,7 @@ const fn4 = async () => {
       $limit: 15,
     },
   ]);
-  console.log("data4-->", data);
+  console.log("data--->", data);
 };
 // await fn4();
 
@@ -156,20 +147,17 @@ const fn4 = async () => {
 // YOUR ANSWER:
 const fn5 = async () => {
   const data = await Product.aggregate([
-    { $unwind: { path: "$tags", preserveNullAndEmptyArrays: true } },
     {
       $match: {
-        $or: [{ tags: { $exists: false } }, { tags: null }],
-      },
-    },
-    {
-      $group: {
-        _id: null,
-        total: { $sum: 1 },
+        $or: [
+          { tags: { $size: 0 } },
+          { tags: null },
+          { tags: { $exists: false } },
+        ],
       },
     },
   ]);
-  console.log("data5-->", data);
+  console.log("data--->", data);
 };
 // await fn5();
 
@@ -178,60 +166,46 @@ const fn5 = async () => {
 // { orderId, itemIndex, productName }. Limit 15.
 // Stages: $unwind (with index), $project, $limit
 // YOUR ANSWER:
-
-const fn6 = async () => {
+const fn7 = async () => {
   const data = await Order.aggregate([
     {
       $unwind: {
         path: "$items",
-        preserveNullAndEmptyArrays: true, // keep docs with empty/missing arr
         includeArrayIndex: "idx",
+        preserveNullAndEmptyArrays: true,
       },
     },
     {
-      $project: {
-        _id: 0,
-        orderId: "$_id",
-        productName: "$items.productName",
-        itemIndex: "$idx",
-      },
+      $limit: 15,
     },
-    { $limit: 15 },
   ]);
-  console.log("data6-->", data);
+  console.log("data--->", data);
 };
-// await fn6();
+// await fn7();
 
 // ─── Q7 ──────────────────────────────────────────────────────────────────────
 // Per customer, total UNITS ever ordered: [{ _id: customerId, customerName, totalUnits }]
 // top 10. (customerName survives the unwind — grab it with $first.)
 // Stages: $unwind, $group, $sort, $limit
 // YOUR ANSWER:
-
-const fn7 = async () => {
+const fn8 = async () => {
   const data = await Order.aggregate([
     {
-      $unwind: "$items",
+      $unwind:"$items"
+
     },
     {
-      $group: {
-        _id: "$customerId",
-        totalUnits: { $sum: "$items.quantity" },
-        customerName: { $first: "$customerName" },
-      },
-    },
-    {
-      $sort: {
-        totalUnits: -1,
-      },
-    },
-    {
-      $limit: 10,
-    },
-  ]);
-  console.log("data7--->", data);
+    $group:{
+      _id:"$customerId",
+      customerName:{$first:"$customerName"},
+      totalUnits:{$sum:1}
+      
+    }
+  }
+  ])
+  console.log("data--->", data);
 };
-// await fn7();
+await fn8();
 
 await mongoose.disconnect();
 console.log("\nDone.");

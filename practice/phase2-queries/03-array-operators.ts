@@ -43,12 +43,9 @@ console.log("Connected\n");
 const fnOne = async () => {
   const data = await Product.find({
     tags: { $elemMatch: { $eq: "trending" } },
-  })
-    .select("name tags")
-    .lean();
+  }).select("name tags");
   console.log("data-->", data);
 };
-// await fnOne();
 
 // ─── Q2 ──────────────────────────────────────────────────────────────────────
 // Find all products that have BOTH tags "trending" AND "nike" (case-sensitive).
@@ -57,20 +54,15 @@ const fnOne = async () => {
 // Operators: $all
 
 // YOUR ANSWER:
-const fnS = async () => {
+
+const fn2 = async () => {
   const data = await Product.find({
     tags: {
-      $all: [
-        { $elemMatch: { $eq: "trending" } },
-        { $elemMatch: { $eq: "nike" } },
-      ],
+      $all: ["trending", "nike"],
     },
-  })
-    .select("name tags")
-    .lean();
+  }).select("name tags");
   console.log("data-->", data);
 };
-// await fnS();
 
 // ─── Q3 ──────────────────────────────────────────────────────────────────────
 // Find all customers who have exactly 1 saved address.
@@ -79,18 +71,14 @@ const fnS = async () => {
 // Operators: $size
 
 // YOUR ANSWER:
-
-const fnT = async () => {
+const fn3 = async () => {
   const data = await Customer.find({
     address: {
       $size: 1,
     },
-  })
-    .select("name email")
-    .lean();
+  }).select("name email address");
   console.log("data-->", data);
 };
-// await fnT();
 
 // ─── Q4 ──────────────────────────────────────────────────────────────────────
 // Find all orders where AT LEAST ONE item has a quantity >= 3.
@@ -100,19 +88,14 @@ const fnT = async () => {
 // Think: can you do this without $elemMatch? What's the difference?
 
 // YOUR ANSWER:
-const fnF = async () => {
-  const data = await Order.find({
-    items: {
-      $elemMatch: {
-        quantity: { $gte: 3 },
-      },
+const fn4 = async () => {
+  const data = await Customer.find({
+    address: {
+      $size: 1,
     },
-  })
-    .select("customerName items totalAmount")
-    .lean();
+  }).select("name email address");
   console.log("data-->", data);
 };
-// await fnF();
 
 // ─── Q5 ──────────────────────────────────────────────────────────────────────
 // Find all orders where AT LEAST ONE item has sellingPrice > ₹2,000.
@@ -121,22 +104,17 @@ const fnF = async () => {
 // Operators: $elemMatch
 
 // YOUR ANSWER:
-
-const fnSi = async () => {
+const fn5 = async () => {
   const data = await Order.find({
     items: {
-      $elemMatch: {
-        sellingPrice: {
-          $gt: 2000,
-        },
-      },
+      $elemMatch: { sellingPrice: { $gte: 2000 } },
     },
   })
     .select("customerName totalAmount status")
     .lean();
   console.log("data-->", data);
 };
-// await fnSi();
+// await fn5();
 
 // ─── Q6 ──────────────────────────────────────────────────────────────────────
 // Find all orders that have MORE THAN 2 items in the items[] array.
@@ -147,15 +125,14 @@ const fnSi = async () => {
 
 // YOUR ANSWER:
 
-const fnSv = async () => {
+const fn6 = async () => {
   const data = await Order.find({
     $expr: { $gt: [{ $size: "$items" }, 2] },
   })
     .select("customerName totalAmount")
     .lean();
-  console.log("data-->", data);
+  console.log("data--->", data);
 };
-// await fnSv();
 
 // ─── Q7 ──────────────────────────────────────────────────────────────────────
 // Pick any one ProductVariant _id from your database (via Compass).
@@ -164,8 +141,7 @@ const fnSv = async () => {
 // Collections: suppliers
 
 // YOUR ANSWER:
-
-const fnSe = async () => {
+const fn7 = async () => {
   const data = await Supplier.find({
     products: {
       $elemMatch: { $eq: "6a27afa478fb0ab4064a0ad8" },
@@ -173,9 +149,9 @@ const fnSe = async () => {
   })
     .select("companyName contactName email")
     .lean();
-  console.log("data-->", data);
+  console.log("data--->", data);
 };
-// await fnSe();
+// await fn7();
 
 // ─── Q8 ──────────────────────────────────────────────────────────────────────
 // Find all customers who have a saved address in "Mumbai".
@@ -185,20 +161,15 @@ const fnSe = async () => {
 // Note: querying into an array of embedded objects — dot notation on array field.
 
 // YOUR ANSWER:
-
-const fnE = async () => {
+const fn8 = async () => {
   const data = await Customer.find({
-    address: {
-      $elemMatch: {
-        city: "Mumbai",
-      },
-    },
+    address: { $elemMatch: { city: "Mumbai" } },
   })
     .select("name email address")
     .lean();
-  console.log("data-->", data);
+  console.log("data--->", data);
 };
-await fnE();
+await fn8();
 
 await mongoose.disconnect();
 console.log("\nDone.");

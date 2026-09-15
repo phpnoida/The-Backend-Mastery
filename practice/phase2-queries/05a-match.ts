@@ -49,7 +49,7 @@ const fn1 = async () => {
       },
     },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
 // await fn1();
 
@@ -57,7 +57,6 @@ const fn1 = async () => {
 // All orders with totalAmount greater than 5000. ($gt)
 // Stages: $match
 // YOUR ANSWER:
-
 const fn2 = async () => {
   const data = await Order.aggregate([
     {
@@ -66,7 +65,7 @@ const fn2 = async () => {
       },
     },
   ]);
-  console.log("data", data);
+  console.log("data-->", data);
 };
 // await fn2();
 
@@ -74,19 +73,15 @@ const fn2 = async () => {
 // Orders whose status is one of: pending, confirmed, processing. ($in)
 // Stages: $match
 // YOUR ANSWER:
-
 const fn3 = async () => {
   const data = await Order.aggregate([
     {
       $match: {
-        status: { $in: ["pending", "confirmed", "processing"] },
+        status: { $in: ["pending", "confrimed", "processing"] },
       },
     },
-    {
-      $limit: 3,
-    },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
 // await fn3();
 
@@ -94,7 +89,6 @@ const fn3 = async () => {
 // Customers who are NOT on the silver tier. ($ne or $nin)
 // Stages: $match
 // YOUR ANSWER:
-
 const fn4 = async () => {
   const data = await Customer.aggregate([
     {
@@ -102,11 +96,8 @@ const fn4 = async () => {
         tier: { $ne: "silver" },
       },
     },
-    {
-      $limit: 2,
-    },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
 // await fn4();
 
@@ -120,11 +111,11 @@ const fn5 = async () => {
   const data = await Customer.aggregate([
     {
       $match: {
-        phone: { $exists: true, $ne: null },
+        phone: { $exists: true },
       },
     },
   ]);
-  console.log("data", data);
+  console.log("data---->", data);
 };
 // await fn5();
 
@@ -132,17 +123,15 @@ const fn5 = async () => {
 // Active products with avgRating >= 4. (two conditions = implicit $and)
 // Stages: $match
 // YOUR ANSWER:
-
 const fn6 = async () => {
   const data = await Product.aggregate([
     {
       $match: {
-        status: "active",
         avgRating: { $gte: 4 },
       },
     },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
 // await fn6();
 
@@ -161,7 +150,7 @@ const fn7 = async () => {
       },
     },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
 // await fn7();
 
@@ -170,26 +159,24 @@ const fn7 = async () => {
 // Stages: $match
 // Hint: { $match: { $expr: { $lt: ["$quantityAvailable", "$reorderLevel"] } } }.
 // YOUR ANSWER:
-
 const fn8 = async () => {
   const data = await InventoryItem.aggregate([
     {
       $match: {
-        $expr: { $gt: ["$reorderLevel", "$quantityAvailable"] },
+        $expr: { $lt: ["$quantityAvailable", "$reorderLevel"] },
       },
     },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
-// await fn8()
+// await fn8();
 
 // ─── Q9 ──────────────────────────────────────────────────────────────────────
 // Customers whose name starts with "a" (case-insensitive). ($regex)
 // Stages: $match
 // Hint: { name: { $regex: "^a", $options: "i" } }.
 // YOUR ANSWER:
-
-const f9 = async () => {
+const fn9 = async () => {
   const data = await Customer.aggregate([
     {
       $match: {
@@ -197,9 +184,9 @@ const f9 = async () => {
       },
     },
   ]);
-  console.log("data", data);
+  console.log("data--->", data);
 };
-// await f9();
+await fn9();
 
 // ─── Q10 ─────────────────────────────────────────────────────────────────────
 // Inventory items that are healthy: quantityAvailable is at least DOUBLE reorderLevel.
@@ -207,20 +194,19 @@ const f9 = async () => {
 // Stages: $match
 // Hint: { $expr: { $gte: ["$quantityAvailable", { $multiply: ["$reorderLevel", 2] }] } }.
 // YOUR ANSWER:
-
-const f10 = async () => {
+const fn10 = async () => {
   const data = await InventoryItem.aggregate([
     {
       $match: {
         $expr: {
-          $gte: ["$quantityAvailable", { $multiply: ["$reorderLevel", 2] }],
+          $eq: ["$quantityAvailable", { $multiply: ["$reorderLevel", 2] }],
         },
       },
     },
   ]);
-  console.log("data", data);
+  console.log("data-->", data);
 };
-await f10();
+// await fn10();
 
 await mongoose.disconnect();
 console.log("\nDone.");

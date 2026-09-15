@@ -35,7 +35,6 @@ console.log("Connected\n");
 // The 10 most expensive orders (totalAmount desc).
 // Stages: $sort, $limit
 // YOUR ANSWER:
-
 const fn1 = async () => {
   const data = await Order.aggregate([
     {
@@ -43,9 +42,11 @@ const fn1 = async () => {
         totalAmount: -1,
       },
     },
-    { $limit: 10 },
+    {
+      $limit: 10,
+    },
   ]);
-  console.log("data1", data);
+  console.log("data--->", data);
 };
 // await fn1();
 
@@ -64,7 +65,7 @@ const fn2 = async () => {
       $limit: 10,
     },
   ]);
-  console.log("data2", data);
+  console.log("data---->", data);
 };
 // await fn2();
 
@@ -72,7 +73,6 @@ const fn2 = async () => {
 // Top 5 customers by loyaltyPoints.
 // Stages: $sort, $limit
 // YOUR ANSWER:
-
 const fn3 = async () => {
   const data = await Customer.aggregate([
     {
@@ -84,7 +84,7 @@ const fn3 = async () => {
       $limit: 5,
     },
   ]);
-  console.log("data3--->", data);
+  console.log("data---->", data);
 };
 // await fn3();
 
@@ -92,7 +92,6 @@ const fn3 = async () => {
 // The 5 most recently created orders.
 // Stages: $sort (createdAt desc), $limit
 // YOUR ANSWER:
-
 const fn4 = async () => {
   const data = await Order.aggregate([
     {
@@ -100,11 +99,9 @@ const fn4 = async () => {
         createdAt: -1,
       },
     },
-    {
-      $limit: 5,
-    },
+    { $limit: 5 },
   ]);
-  console.log("data4-->", data);
+  console.log("data----->", data);
 };
 // await fn4();
 
@@ -114,7 +111,6 @@ const fn4 = async () => {
 // Stages: $sort, $limit
 // Hint: { avgRating: -1, reviewCount: -1 } — keys are applied left to right.
 // YOUR ANSWER:
-
 const fn5 = async () => {
   const data = await Product.aggregate([
     {
@@ -123,11 +119,9 @@ const fn5 = async () => {
         reviewCount: -1,
       },
     },
-    {
-      $limit: 10,
-    },
+    { $limit: 10 },
   ]);
-  console.log("data5-->", data);
+  console.log("data--->", data);
 };
 // await fn5();
 
@@ -136,8 +130,7 @@ const fn5 = async () => {
 // Hint: sort by createdAt desc, then $skip 10, then $limit 10. (page N → skip (N-1)*size)
 // Stages: $sort, $skip, $limit
 // YOUR ANSWER:
-
-const f6 = async () => {
+const fn6 = async () => {
   const data = await Order.aggregate([
     {
       $sort: {
@@ -151,45 +144,15 @@ const f6 = async () => {
       $limit: 10,
     },
   ]);
-  console.log("data6-->", data);
+  console.log("data--->", data);
 };
-// await f6();
+await fn6();
 
 // ─── Q7 ──────────────────────────────────────────────────────────────────────
 // Demonstrate the BUG: write $limit 5 BEFORE $sort and compare to $sort before $limit.
 // Notice the first gives "5 random orders, then sorted" — not the top 5.
 // Stages: $limit, $sort   vs   $sort, $limit
 // YOUR ANSWER:
-
-const fn7 = async () => {
-  // it will first fetch first 5 orders and then sort will be based on those first 5 orders
-  const data1 = await Order.aggregate([
-    {
-      $limit: 5,
-    },
-    {
-      $sort: {
-        createdAt: -1,
-      },
-    },
-  ]);
-  console.log("data7--->", data1);
-
-  //   first sort orders means recent order and then get top 5 recent order
-  const data2 = await Order.aggregate([
-    {
-      $sort: {
-        createdAt: -1,
-      },
-    },
-    {
-      $limit: 5,
-    },
-  ]);
-
-  console.log("data2", data2);
-};
-await fn7();
 
 await mongoose.disconnect();
 console.log("\nDone.");
